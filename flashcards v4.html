@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zelfoverhoring Natuurkunde — Upload • Oefenen • Evalueren</title>
+  <style>
+    :root{
+      --bg:#0f172a; --ink:#e5e7eb; --muted:#9ca3af; --accent:#22d3ee; --accent2:#60a5fa; --ok:#34d399;
+      --border:#1f2a4a; --panel:#0b1224; --panel2:#0d1b35; --glow:#0006;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(1200px 600px at 50% -10%, #1f2937 0%, #0f172a 60%, #0b1024 100%);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial}
+    .wrap{width:min(980px,92vw);margin:2vh auto 4vh}
+    header{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:12px;text-align:center}
+    h1{margin:0;font-weight:800;font-size:clamp(24px,3.5vw,36px)}
+    .subtitle{color:var(--muted)}
+    .card{background:linear-gradient(180deg,#0b1226aa,#0b122680);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:20px;box-shadow:0 10px 30px var(--glow);padding:20px}
+    .uploader{display:grid;gap:12px;justify-items:center;text-align:center;padding:18px;border:1px dashed #334155;border-radius:16px;background:#0b12244d}
+    .uploader.over{background:#0b12247a;border-color:var(--accent2)}
+    .uploader input{display:none}
+    .btn{appearance:none;border:none;border-radius:14px;padding:12px 16px;font-weight:700;cursor:pointer;color:#0b1224;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 18px var(--glow);transition:.25s}
+    .btn:hover{filter:brightness(1.05)}
+    .btn.secondary{background:#1f2937;color:var(--ink);border:1px solid #2b3b66}
+    .btn.marked{background:linear-gradient(135deg,var(--ok),#10b981);color:#0b1224;border:none}
+    .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:10px}
+    select{background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:12px;padding:10px 12px;min-width:220px}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--border);color:var(--muted)}
+    .pill.badge{background:var(--panel2);border:1px solid #2b3b66;color:#9fb5ff}
+    [data-page]{display:none}
+    [data-page].active{display:block}
+    .practice{margin-top:4px;display:grid;gap:12px}
+    .qcard{border:1px solid var(--border);background:var(--panel);border-radius:20px;padding:18px}
+    .qhead{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:14px}
+    .qtext{margin:6px 0 6px;font-size:clamp(16px,2.2vw,18px);line-height:1.5; white-space:pre-wrap}
+    textarea.answerInput{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #253458;background:var(--panel);color:var(--ink);font-size:16px;resize:none;overflow:hidden;min-height:48px;line-height:1.5;transition:height .2s ease}
+    .reveal{display:none;border-radius:16px;padding:12px;background:var(--panel);border:1px solid #203158;margin-top:6px}
+    .row{display:grid;gap:6px}
+    .tag{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:999px;background:var(--panel2);color:#9fb5ff;border:1px solid #2b3b66;font-size:12px}
+    progress{width:100%;height:12px;appearance:none}
+    progress::-webkit-progress-bar{background:var(--panel);border:1px solid var(--border);border-radius:999px}
+    progress::-webkit-progress-value{background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px}
+    #summaryPanel{display:none;margin-top:10px}
+    #summaryPanel .tableWrap{max-height:50vh;overflow:auto;border:1px solid var(--border);border-radius:12px;background:var(--panel)}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;border-bottom:1px solid #203158;vertical-align:top;text-align:left}
+    th{position:sticky;top:0;background:#0b1530;color:#cbd5e1;z-index:1}
+    .col-q{width:40%}.col-your{width:30%}.col-gold{width:30%}
+  </style>
+
+  <!-- MathJax v3 -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$','$$'], ['\\[','\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><h1>
+     </header>
+
+  <!-- Pagina 1: Upload -->
+  <section id="page-upload" class="card" data-page>
+    <div id="drop" class="uploader" tabindex="0">
+      <div><strong>Sleep je bestanden hierheen</strong> of <label class="btn" for="fileInput">Kies bestanden</label>
+        <input id="fileInput" type="file" accept=".json,.txt" multiple />
+      </div>
+      <div class="muted">Gebruik .txt met regels <em>Vraag:</em> en <em>Antwoord:</em> (per onderwerp één bestand of meerdere onderwerpen onder elkaar met een kop). Gebruik ;...; voor formules.</div>
+      <div class="controls">
+        <button id="demoBtn" class="btn secondary">Laad demo-sets (tests)</button>
+      </div>
+    </div>
+    <div class="controls">
+      <span class="pill"><span id="count">0</span> lijsten geladen</span>
+      <select id="topicSelect"><option value="" disabled selected>Kies een lijst…</option></select>
+      <button id="startBtn" class="btn">Ga naar overhoring →</button>
+    </div>
+  </section>
+
+  <!-- Pagina 2: Oefenen -->
+  <section id="page-practice" class="card" data-page>
+    <div class="controls" style="justify-content:space-between;align-items:center">
+      <button id="backBtn" class="btn secondary">← Terug</button>
+
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+        <label for="topicFilter" class="pill badge">Onderwerp</label>
+        <select id="topicFilter"></select>
+
+        <span id="topicBadge" class="pill badge" style="display:none"></span>
+        <span class="pill">Gemarkeerd: <span id="reviewCount">0</span></span>
+        <span class="pill badge" id="roundBadge" style="display:none">Herhaalronde</span>
+      </div>
+    </div>
+
+    <div class="practice" id="practice">
+      <div class="qcard">
+        <div class="qhead">
+          <div class="muted">Vraag <span id="idx">0</span>/<span id="total">0</span></div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button id="markBtn" class="btn secondary">Opnieuw oefenen</button>
+            <button id="revealBtn" class="btn secondary">Toon antwoord</button>
+          </div>
+        </div>
+
+        <progress id="prog" value="0" max="1"></progress>
+        <div id="qtext" class="qtext">—</div>
+        <textarea id="input" class="answerInput" placeholder="Typ je antwoord… (Enter = toon, Enter nogmaals = volgende)"></textarea>
+
+        <div id="reveal" class="reveal">
+          <div class="row"><span class="tag">Jouw antwoord</span><div id="yourAns">—</div></div>
+          <div class="row" style="margin-top:8px"><span class="tag">Modelantwoord</span><div id="goldAns">—</div></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="prevBtn" class="btn secondary">◀︎ Vorige</button>
+        <button id="nextBtn" class="btn">Volgende ▶︎</button>
+      </div>
+
+      <!-- Samenvatting -->
+      <section id="summaryPanel" class="card">
+        <div class="controls" style="justify-content:space-between">
+          <strong>Overzicht van je antwoorden (<span id="summaryTitle">Ronde</span>)</strong>
+          <div style="display:flex;gap:8px">
+            <button id="exportCsvBtn" class="btn secondary">Exporteer CSV</button>
+            <button id="copyBtn" class="btn secondary">Kopieer naar klembord</button>
+          </div>
+        </div>
+        <div class="tableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-q">Vraag</th>
+                <th class="col-your">Jouw antwoord</th>
+                <th class="col-gold">Modelantwoord</th>
+              </tr>
+            </thead>
+            <tbody id="summaryBody"></tbody>
+          </table>
+        </div>
+        <div class="controls" id="summaryActions" style="margin-top:10px"></div>
+      </section>
+    </div>
+  </section>
+</div>
+
+<script>
+// ---------- Helpers ----------
+const $ = (s)=>document.querySelector(s);
+const el = (t,a={})=>Object.assign(document.createElement(t),a);
+
+// MathJax helper
+function typeset(nodes){
+  if(!window.MathJax || !MathJax.typesetPromise) return;
+  const arr = (Array.isArray(nodes)?nodes:[nodes]).filter(Boolean);
+  if(!arr.length) return;
+  MathJax.typesetPromise(arr).catch(()=>{});
+}
+
+// --------- LaTeX omzetting: veilig & delimiter-gebonden ---------
+// Escapes voor problematische tekens in TeX
+function escapeTexSpecials(s){
+  if(!s) return s;
+  return s.replace(/%/g,'\\%')
+          .replace(/&/g,'\\&')
+          .replace(/#/g,'\\#');
+}
+
+function buildUnitTex(unitRaw){
+  if(!unitRaw) return '';
+  let u = unitRaw.trim();
+  u = u.replace(/[•·*]/g,'\\,\\cdot\\,');
+  u = u.replace(/\^(-?\d+)/g, '^{$1}');
+  u = escapeTexSpecials(u);
+  u = u.replace(/[{}]/g,'');
+  return `\\,\\mathrm{${u}}`;
+}
+
+function latexifyCore(seg){
+  let out = escapeTexSpecials(seg || '');
+
+  // decimale komma -> punt
+  out = out.replace(/(\d),(?=\d)/g, '$1.');
+
+  // subscripts E_n -> E_{n}
+  out = out.replace(/([A-Za-z])_([A-Za-z0-9]+)/g, '$1_{$2}');
+
+  // machten ^2 -> ^{2}
+  out = out.replace(/\^(-?\d+)/g, '^{$1}');
+
+  // vermenigvuldigen · * -> \cdot
+  out = out.replace(/\s*[•·*]\s*/g, '\\,\\cdot\\,');
+
+  // eerste breuk a/b -> \frac{a}{b}
+  out = out.replace(
+    /(^|[^\\])([A-Za-z0-9\)\]}]+)\s*\/\s*([A-Za-z0-9\(\{\[]+)/,
+    (m,prefix,num,den)=> `${prefix}\\frac{${num}}{${den}}`
+  );
+
+  // units aan eind
+  out = out.replace(/\s+([A-Za-zµΩ°%][A-Za-z0-9\/\-\^\.\*·%&#]*)\s*$/u,
+    (m,unit)=> buildUnitTex(unit)
+  );
+
+  // accolades balanceren
+  const opens = (out.match(/{/g)||[]).length;
+  const closes = (out.match(/}/g)||[]).length;
+  if (opens > closes) out += '}'.repeat(opens - closes);
+  else if (closes > opens) {
+    let surplus = closes - opens;
+    out = out.replace(/}/g, m => (surplus-- > 0 ? '\\}' : '}'));
+  }
+  return out;
+}
+
+// wrapStyle: 'inline' => $...$  | 'display' => \[...\]
+function latexifySegment(seg, wrapStyle='inline'){
+  if(!seg) return seg;
+
+  // Als gebruiker al LaTeX-delimiters gaf, niets wikkelen/verbouwen:
+  if (/\$\$[\s\S]*\$\$|\\\[([\s\S]*?)\\\]|\\\(([\s\S]*?)\\\)/.test(seg)) {
+    return seg;
+  }
+
+  const core = latexifyCore(seg);
+  if (wrapStyle === 'display') return `\\[ ${core} \\]`;
+  return `$${core}$`;
+}
+
+// Vervang alleen ;...;  — met mogelijkheid om inline/display te kiezen
+function applyLatexDelimiters(s, {display=false} = {}){
+  if(!s) return s;
+  let out = '';
+  let last = 0;
+  const re = /;([^;]+);/g;
+  let m;
+  while ((m = re.exec(s)) !== null) {
+    out += s.slice(last, m.index);
+    const seg = m[1];
+    if (/\$\$|\\\[|\\\(|\$(?!\s)/.test(seg)) {
+      // al LaTeX: zo laten
+      out += seg;
+    } else {
+      out += latexifySegment(seg, display ? 'display' : 'inline');
+    }
+    last = re.lastIndex;
+  }
+  out += s.slice(last);
+  return out;
+}
+
+// Auto-resize
+function autoResizeTA(node){
+  node.style.height='auto';
+  node.style.height = node.scrollHeight + 'px';
+}
+
+// ---------- State ----------
+const state = {
+  lists: [],
+  currentListId: null,
+  currentIdx: 0,
+  order: [],
+  reviewQueue: [],
+  inReviewRound: false,
+  shuffled: false,
+  history: { main: new Map(), review: new Map() },
+  topics: [],
+  topicFilter: null
+};
+
+// ---------- Routing ----------
+function showPage(name){
+  document.querySelectorAll('[data-page]').forEach(p=>p.classList.remove('active'));
+  const tgt = $('#page-'+name);
+  if(tgt) tgt.classList.add('active');
+  if(name==='practice'){
+    $('#input')?.focus();
+    autoResizeTA($('#input'));
+    typeset([$('.qcard'), $('#summaryPanel')]);
+  }
+  location.hash = name;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function initRoute(){
+  const hash=(location.hash||'#upload').slice(1);
+  showPage(hash==='practice'?'practice':'upload');
+}
+
+// ---------- Parsing ----------
+function parseTxt(t){
+  const lines=t.split(/\r?\n/);
+
+  let titleLine = lines.find(l=>/^\s*(🔹|Titel:)/.test(l));
+  let title = titleLine ? titleLine.replace(/^\s*🔹\s*/,'').replace(/^\s*Titel:\s*/,'') : '';
+
+  const items=[];
+  let q=null;
+  let currentTopic='';
+
+  for(const raw of lines){
+    const l=raw.trim();
+    if(!l) continue;
+
+    if(/^\s*(🔹|Titel:)/.test(l)) continue;
+
+    if(/^Vraag\s*:/.test(l)){
+      q=l.replace(/^Vraag\s*:\s*/,'').trim();
+      continue;
+    }
+    if(/^Antwoord\s*:/.test(l) && q){
+      const a = l.replace(/^Antwoord\s*:\s*/,'').trim();
+      items.push({q, a, topic: currentTopic || '—'});
+      q=null;
+      continue;
+    }
+
+    if(!/^Antwoord\s*:|^Vraag\s*:/.test(l)){
+      currentTopic = l.replace(/[:：]\s*$/,'').trim();
+      if(!title) title = currentTopic + ' (+)';
+    }
+  }
+
+  if(!items.length) throw new Error('Geen vragen gevonden (gebruik regels met “Vraag:” en “Antwoord:”).');
+
+  return {title: title || 'Zonder titel', items};
+}
+
+// ---------- Utilities ----------
+function setLists(lists){
+  state.lists = lists;
+  $('#count').textContent = String(lists.length);
+  const sel = $('#topicSelect');
+  sel.innerHTML = '<option value="" disabled selected>Kies een lijst…</option>';
+  for(const L of lists){
+    sel.appendChild(el('option',{value:L.id,textContent:`${L.title} (${L.items.length})`}));
+  }
+}
+function currentList(){ return state.lists.find(l=>l.id===state.currentListId); }
+
+function buildTopics(list){
+  const seen = new Set(), topics=[];
+  for(const it of list.items){
+    const t = (it.topic && String(it.topic).trim()) || '—';
+    if(!seen.has(t)){ seen.add(t); topics.push(t); }
+  }
+  state.topics = topics;
+}
+function populateTopicFilterSelect(){
+  const sel = $('#topicFilter');
+  sel.innerHTML = '';
+  for(const t of state.topics){
+    sel.appendChild(el('option',{value:t,textContent:t}));
+  }
+  sel.value = state.topicFilter || state.topics[0] || '';
+}
+function filteredIndices(){
+  const L=currentList(); if(!L) return [];
+  const want = state.topicFilter;
+  const arr=[];
+  for(let i=0;i<L.items.length;i++){
+    const t = (L.items[i].topic && String(L.items[i].topic).trim()) || '—';
+    if(t===want) arr.push(i);
+  }
+  return arr;
+}
+function setupOrder(n, indices){
+  state.order = indices && indices.length ? indices.slice() : Array.from({length:n},(_,i)=>i);
+  state.currentIdx = 0;
+}
+function updateProgress(){
+  $('#total').textContent = state.order.length;
+  $('#idx').textContent = Math.min(state.currentIdx+1, state.order.length);
+  $('#prog').max = Math.max(1, state.order.length);
+  $('#prog').value = state.currentIdx;
+}
+function updateReviewCount(){ $('#reviewCount').textContent = String(state.reviewQueue.length); }
+
+function beginRound(order, isReview){
+  state.order = order.slice();
+  state.currentIdx = 0;
+  state.inReviewRound = !!isReview;
+
+  const nb = $('#nextBtn');
+  if(nb){ nb.textContent='Volgende ▶︎'; nb.onclick = next; }
+
+  $('#summaryPanel').style.display = 'none';
+  renderQA();
+}
+
+function recordAnswer(){
+  const L=currentList(); if(!L || !state.order.length) return;
+  const origIdx = state.order[state.currentIdx];
+  const qa = L.items[origIdx];
+  const your = $('#input').value || '';
+  const bucket = state.inReviewRound ? state.history.review : state.history.main;
+  bucket.set(origIdx, { q: qa.q, a: qa.a, your });
+}
+
+function renderQA(){
+  const L=currentList();
+  const qEl=$('#qtext'), gEl=$('#goldAns'), yEl=$('#yourAns');
+
+  if(!L || !state.order.length){
+    qEl.textContent = 'Geen vragen in dit onderwerp.';
+    gEl.textContent = '—';
+    yEl.textContent = '—';
+    $('#reveal').style.display='none';
+    updateProgress(); updateReviewCount();
+    typeset($('.qcard'));
+    return;
+  }
+  const origIdx = state.order[state.currentIdx];
+  const qa = L.items[origIdx];
+
+  const topicEl = $('#topicBadge');
+  if(topicEl){ topicEl.textContent = qa.topic || '—'; topicEl.style.display = qa.topic ? 'inline-flex' : 'none'; }
+
+  // Vraag: ;...; => inline  — Antwoord: ;...; => display
+  qEl.textContent = applyLatexDelimiters(qa.q, {display:false});
+  gEl.textContent = applyLatexDelimiters(qa.a, {display:true});
+  yEl.textContent = '—';
+
+  const ta=$('#input');
+  ta.value = '';
+  $('#reveal').style.display = 'none';
+
+  const mb = $('#markBtn'); mb.textContent = 'Opnieuw oefenen'; mb.classList.remove('marked');
+
+  updateProgress(); updateReviewCount();
+  $('#roundBadge').style.display = state.inReviewRound ? 'inline-flex' : 'none';
+
+  ta.focus(); autoResizeTA(ta);
+
+  typeset(qEl); // vraag eerst, antwoord bij tonen nogmaals
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ---------- Summary ----------
+function showSummary(){
+  const bucket = state.inReviewRound ? state.history.review : state.history.main;
+  const L=currentList(); if(!L) return;
+  const tbody = $('#summaryBody'); tbody.innerHTML = '';
+
+  for(const origIdx of state.order){
+    const qa = L.items[origIdx];
+    const rec = bucket.get(origIdx) || {q: qa.q, a: qa.a, your: ''};
+    const tr = document.createElement('tr');
+
+    const tdQ = document.createElement('td'); tdQ.className='col-q';
+    tdQ.textContent = applyLatexDelimiters(rec.q, {display:false});
+
+    const tdY = document.createElement('td'); tdY.className='col-your';
+    tdY.textContent = applyLatexDelimiters(rec.your || '—', {display:true});
+
+    const tdA = document.createElement('td'); tdA.className='col-gold';
+    tdA.textContent = applyLatexDelimiters(rec.a, {display:true});
+
+    tr.append(tdQ, tdY, tdA);
+    tbody.appendChild(tr);
+  }
+
+  $('#summaryTitle').textContent = state.inReviewRound ? 'Herhaalronde' : 'Hoofdronde';
+
+  const actions = $('#summaryActions'); actions.innerHTML = '';
+  if(!state.inReviewRound && state.reviewQueue.length>0){
+    const btnReview = el('button',{className:'btn secondary', textContent:`Start herhaalronde (${state.reviewQueue.length})`});
+    btnReview.onclick = ()=>{
+      const review = state.reviewQueue.slice();
+      state.reviewQueue=[]; updateReviewCount();
+      beginRound(review,true);
+    };
+    actions.appendChild(btnReview);
+  }
+  const btnRestart = el('button',{className:'btn', textContent:'Opnieuw beginnen (zelfde onderwerp)'});
+  btnRestart.onclick = ()=> beginRound(filteredIndices(), false);
+  actions.appendChild(btnRestart);
+
+  $('#summaryPanel').style.display = 'block';
+  typeset($('#summaryPanel'));
+  document.getElementById('summaryPanel').scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+function exportCsv(){
+  const L=currentList(); if(!L) return;
+  const bucket = state.inReviewRound ? state.history.review : state.history.main;
+  const lines = [['Vraag','Jouw antwoord','Modelantwoord']];
+  const esc = s => `"${String(s).replace(/"/g,'""')}"`;
+  for(const origIdx of state.order){
+    const qa=L.items[origIdx];
+    const rec=bucket.get(origIdx)||{q:qa.q,a:qa.a,your:''};
+    lines.push([esc(rec.q),esc(rec.your||''),esc(rec.a)].join(','));
+  }
+  const blob = new Blob([lines.join('\n')],{type:'text/csv'});
+  const a = el('a',{href:URL.createObjectURL(blob),download:(L.title||'overhoring')+`_${state.topicFilter||'onderwerp'}_samenvatting.csv`});
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function copySummary(){
+  const L=currentList(); if(!L) return;
+  const bucket = state.inReviewRound ? state.history.review : state.history.main;
+  let text = `Overzicht (${state.topicFilter||'onderwerp'}): ${state.inReviewRound?'Herhaalronde':'Hoofdronde'}\n\n`;
+  for(const origIdx of state.order){
+    const qa=L.items[origIdx];
+    const rec=bucket.get(origIdx)||{q:qa.q,a:qa.a,your:''};
+    text += `Vraag: ${rec.q}\nJouw antwoord: ${rec.your||''}\nModelantwoord: ${rec.a}\n\n`;
+  }
+  navigator.clipboard.writeText(text).then(()=> alert('Gekopieerd naar klembord.'));
+}
+
+// ---------- Flow ----------
+function next(){
+  if(state.currentIdx < state.order.length-1){ state.currentIdx++; renderQA(); return; }
+  showSummary();
+}
+function prev(){ if(state.currentIdx>0){ state.currentIdx--; renderQA(); } }
+function markForReview(){
+  if(!state.order.length) return;
+  const origIdx = state.order[state.currentIdx];
+  if(!state.reviewQueue.includes(origIdx)) state.reviewQueue.push(origIdx);
+  updateReviewCount();
+  const btn=$('#markBtn'); btn.textContent='Gemarkeerd ✓'; btn.classList.add('marked');
+  $('#input').focus();
+}
+
+// ---------- Upload ----------
+const drop=$('#drop'); const fileInput=$('#fileInput');
+function handleFiles(files){
+  const promises = Array.from(files).map(f=>
+    f.text()
+     .then(parseTxt)
+     .then(r=>({id:crypto.randomUUID(),title:r.title,items:r.items}))
+     .catch(e=>{alert(`Fout bij ${f.name}: ${e.message}`); return null;})
+  );
+  Promise.all(promises).then(res=>{
+    const valids = res.filter(Boolean);
+    if(!valids.length) return;
+    setLists([...(state.lists||[]), ...valids]);
+  });
+}
+drop.addEventListener('dragover',e=>{e.preventDefault(); drop.classList.add('over');});
+drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+drop.addEventListener('drop',e=>{e.preventDefault(); drop.classList.remove('over'); handleFiles(e.dataTransfer.files);});
+fileInput.addEventListener('change',e=> handleFiles(e.target.files));
+
+// Demo
+$('#demoBtn').addEventListener('click',()=>{
+  const demo1={id:crypto.randomUUID(),title:'Demo — Basisbegrippen',items:[
+    {q:'Symbool voor snelheid ;v;?',a:';v; (meter per seconde: ;m/s;).',topic:'Kinematica'},
+    {q:'Formule van vermogen?',a:';P = W / t; (of ;P = U · I;).',topic:'Energie & Vermogen'},
+    {q:'Kinetische energie?',a:';E_k = 1/2 m · v^2 J;',topic:'Energie & Vermogen'}
+  ]};
+  const demo2={id:crypto.randomUUID(),title:'Demo — Atomen',items:[
+    {q:'Grondtoestand energie (Bohr):',a:'\\[\n  E_{n} = -13.6\\,\\frac{Z^{2}}{n^{2}}\\,\\mathrm{eV}\n\\]',topic:'Bohr-model'},
+    {q:'Weerstandwet:',a:';U = I · R V;',topic:'Elektriciteit'},
+    {q:'Los in woorden: niets tussen delimiters',a:'Dit blijft gewone tekst.',topic:'Overig'}
+  ]};
+  setLists([...(state.lists||[]), demo1, demo2]);
+});
+
+// ---------- Page events ----------
+$('#startBtn').addEventListener('click',()=>{
+  const id = $('#topicSelect').value;
+  if(!id) return alert('Kies eerst een lijst');
+  state.currentListId = id;
+
+  const L=currentList(); if(!L) return;
+
+  state.reviewQueue = [];
+  state.inReviewRound = false;
+  state.history.main = new Map();
+  state.history.review = new Map();
+
+  buildTopics(L);
+  state.topicFilter = state.topics[0] || '—';
+  populateTopicFilterSelect();
+
+  const idxs = filteredIndices();
+  setupOrder(idxs.length, idxs);
+
+  showPage('practice');
+  beginRound(state.order, false);
+});
+
+$('#topicFilter').addEventListener('change',(e)=>{
+  state.topicFilter = e.target.value;
+  state.reviewQueue = [];
+  state.inReviewRound = false;
+
+  const idxs = filteredIndices();
+  beginRound(idxs, false);
+  updateReviewCount();
+});
+
+$('#backBtn').addEventListener('click',()=> showPage('upload'));
+
+$('#revealBtn').addEventListener('click',()=>{
+  const shown = $('#reveal').style.display==='block';
+  if(!shown){
+    recordAnswer();
+    // jouw antwoord: ;...; => display
+    $('#yourAns').textContent = applyLatexDelimiters($('#input').value || '—', {display:true});
+    $('#reveal').style.display='block';
+    typeset([$('#yourAns'), $('#goldAns')]);
+  } else {
+    next();
+  }
+  $('#input').focus();
+});
+
+$('#markBtn').addEventListener('click', (e)=>{
+  e.preventDefault();
+  markForReview();
+});
+
+$('#prevBtn').addEventListener('click', prev);
+
+// Textarea: autoheight + Enter-flow
+const ta=$('#input');
+ta.addEventListener('input', ()=> autoResizeTA(ta));
+ta.addEventListener('keydown', (e)=>{
+  if(e.key==='Enter' && !e.shiftKey){
+    e.preventDefault();
+    const shown = $('#reveal').style.display==='block';
+    if(!shown){
+      recordAnswer();
+      $('#yourAns').textContent = applyLatexDelimiters(ta.value || '—', {display:true});
+      $('#reveal').style.display='block';
+      typeset([$('#yourAns'), $('#goldAns')]);
+    } else {
+      next();
+    }
+  }
+});
+
+// Enter/Space buiten input (guard voor knoppen)
+window.addEventListener('keydown', e=>{
+  const onPractice = location.hash==='#practice' || $('#page-practice').classList.contains('active');
+  if(!onPractice) return;
+  const ae = document.activeElement;
+  const tag = ae?.tagName;
+  const isTextInput = tag==='TEXTAREA' || tag==='INPUT';
+  const isButtonLike = tag==='BUTTON' || ae?.classList?.contains('btn') || ae?.getAttribute?.('role')==='button' || ae?.closest?.('button,.btn');
+  if(isTextInput || isButtonLike) return;
+
+  if(e.key==='Enter' || e.key===' '){
+    e.preventDefault();
+    const shown = $('#reveal').style.display==='block';
+    if(!shown){
+      recordAnswer();
+      $('#yourAns').textContent = applyLatexDelimiters(ta.value || '—', {display:true});
+      $('#reveal').style.display='block';
+      typeset([$('#yourAns'), $('#goldAns')]);
+    } else {
+      next();
+    }
+  }
+});
+
+// Summary actions
+$('#exportCsvBtn').addEventListener('click', exportCsv);
+$('#copyBtn').addEventListener('click', copySummary);
+
+// Boot
+initRoute();
+window.addEventListener('hashchange', initRoute);
+
+// Als MJ klaar is, render wat in beeld staat
+document.addEventListener('readystatechange', ()=>{
+  if(document.readyState==='complete'){
+    setTimeout(()=> typeset([$('.qcard'), $('#summaryPanel')]), 0);
+  }
+});
+</script>
+</body>
+</html>
